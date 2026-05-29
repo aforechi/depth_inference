@@ -1,0 +1,104 @@
+# Copyright (C) 2026 Mitsubishi Electric Research Laboratories (MERL)
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[tools]
+cmake = "3.26"
+python = "3.12.12"
+uv = "latest"
+
+[env]
+_.python.venv = ".venv"
+
+# TODO: adjust to your enviroments
+_.path = ["/usr/local/cuda-12.8/bin"]
+LD_LIBRARY_PATH = "/usr/local/cuda-12.8/lib64:{{env.LD_LIBRARY_PATH|default(value='')}}"
+CUDA_HOME = "/usr/local/cuda-12.8"
+CUDA_VERSION="12.8"
+CUDA_ARCH = 89
+ONNX_VERSION = "1.22.0"
+
+[tasks.configure_mise]
+description = "Configure working folder"
+run = [
+  "mise trust",
+  "mise install",
+  "uv sync"
+]
+
+[tasks.configure_onnx]
+description = "Configure ONNX Runtime for CUDA 12.8"
+run = [
+  """
+  if [ -d thirdparty/onnxruntime-linux-x64-gpu-${ONNX_VERSION} ]; then
+    echo "ONNX Runtime already installed."
+    exit 0
+  fi
+  wget -O thirdparty/onnxruntime-linux-x64-gpu-1.22.0.tgz https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-linux-x64-gpu-${ONNX_VERSION}.tgz
+  tar -xvf thirdparty/onnxruntime-linux-x64-gpu-${ONNX_VERSION}.tgz -C thirdparty/
+  rm thirdparty/onnxruntime-linux-x64-gpu-${ONNX_VERSION}.tgz
+  """
+]
+
+
+[tasks.install_assets]
+description = "Install assets for depth inference"
+run = [
+  """
+  if [ -d assets/mast3r_onnx_model ]; then
+      echo "mast3r Assets already installed."
+  else
+      gh release download v1.0.0 -p "mast3r_onnx_model.tar.gz.part-*" -D assets/
+      cat assets/mast3r_onnx_model.tar.gz.part-* > assets/mast3r_onnx_model.tar.gz
+      tar -xvf assets/mast3r_onnx_model.tar.gz -C assets/
+      rm -f assets/mast3r_onnx_model.tar.gz*
+  fi
+  if [ -d assets/dust3r_onnx_model ]; then
+      echo "dust3r Assets already installed."
+  else
+      gh release download v1.0.0 -p "dust3r_onnx_model.tar.gz.part-*" -D assets/
+      cat assets/dust3r_onnx_model.tar.gz.part-* > assets/dust3r_onnx_model.tar.gz
+      tar -xvf assets/dust3r_onnx_model.tar.gz -C assets/
+      rm -f assets/dust3r_onnx_model.tar.gz
+  fi
+
+  if [ -d assets/depth_anything_v2_onnx_model ]; then
+      echo "depth_anything v2 Assets already installed."
+  else
+      gh release download v1.0.0 -p "depth_anything_v2_onnx_model.tar.gz" -D assets/
+      tar -xvf assets/depth_anything_v2_onnx_model.tar.gz -C assets/
+      rm -f assets/depth_anything_v2_onnx_model.tar.gz
+  fi
+  """
+]
+
+
+[tasks.remove_onnx]
+description = "Clean ONNX Runtime"
+run = "rm -rf thirdparty/onnxruntime-linux-x64-gpu-*"
+
+[tasks.build]
+description = "Build the depth inference module"
+run = [
+  """
+  cmake -B build -S . \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DBUILD_TESTS=OFF \
+      -DCMAKE_INSTALL_PREFIX=./build/install \
+      -GNinja
+  """,
+  "ninja -C build",
+  "ninja -C build install",
+]
+
+[tasks.clean]
+description = "Clean the depth inference module"
+run = ["rm -rf build"]
+
+[tasks.build_all]
+description = "Build all modules"
+run = [
+  "mise run configure_onnx",
+  "mise run install_assets",
+  "mise run build",
+]
