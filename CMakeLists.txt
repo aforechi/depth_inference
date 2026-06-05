@@ -38,7 +38,7 @@ set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 get_filename_component(SLAMMER_INSTALL_PREFIX_ABS "${CMAKE_INSTALL_PREFIX}" ABSOLUTE)
 set(CMAKE_INSTALL_RPATH
   "${SLAMMER_INSTALL_PREFIX_ABS}/lib"
-  "${CMAKE_SOURCE_DIR}/thirdparty/onnxruntime-linux-x64-gpu-1.22.0/lib"
+  "${CMAKE_SOURCE_DIR}/thirdparty/onnxruntime-linux-x64-gpu-1.18.1/lib"
 )
 
 # ---------------------------------------------------------------------------

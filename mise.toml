@@ -11,12 +11,12 @@ uv = "latest"
 _.python.venv = ".venv"
 
 # TODO: adjust to your enviroments
-_.path = ["/usr/local/cuda-12.8/bin"]
-LD_LIBRARY_PATH = "/usr/local/cuda-12.8/lib64:{{env.LD_LIBRARY_PATH|default(value='')}}"
-CUDA_HOME = "/usr/local/cuda-12.8"
-CUDA_VERSION="12.8"
-CUDA_ARCH = 89
-ONNX_VERSION = "1.22.0"
+_.path = ["/usr/local/cuda-11.8/bin"]
+LD_LIBRARY_PATH = "/usr/local/cuda-11.8/lib64:{{env.LD_LIBRARY_PATH|default(value='')}}"
+CUDA_HOME = "/usr/local/cuda-11.8"
+CUDA_VERSION="11.8"
+CUDA_ARCH = 61
+ONNX_VERSION = "1.18.1"
 
 [tasks.configure_mise]
 description = "Configure working folder"
@@ -27,14 +27,14 @@ run = [
 ]
 
 [tasks.configure_onnx]
-description = "Configure ONNX Runtime for CUDA 12.8"
+description = "Configure ONNX Runtime for CUDA 11.8"
 run = [
   """
   if [ -d thirdparty/onnxruntime-linux-x64-gpu-${ONNX_VERSION} ]; then
     echo "ONNX Runtime already installed."
     exit 0
   fi
-  wget -O thirdparty/onnxruntime-linux-x64-gpu-1.22.0.tgz https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-linux-x64-gpu-${ONNX_VERSION}.tgz
+  wget -O thirdparty/onnxruntime-linux-x64-gpu-${ONNX_VERSION}.tgz https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-linux-x64-gpu-${ONNX_VERSION}.tgz
   tar -xvf thirdparty/onnxruntime-linux-x64-gpu-${ONNX_VERSION}.tgz -C thirdparty/
   rm thirdparty/onnxruntime-linux-x64-gpu-${ONNX_VERSION}.tgz
   """
